@@ -4,9 +4,10 @@ interface KpiProps {
   trend: number;
   performance?: 'good' | 'warning' | 'danger';
   isMain?: boolean;
+  trendMode?: 'positive-is-good' | 'positive-is-bad';
 }
 
-export function Kpi({ title, value, trend, performance, isMain }: KpiProps) {
+export function Kpi({ title, value, trend, performance, isMain, trendMode }: KpiProps) {
   const isPositive = trend >= 0;
 
   const getTrendBadge = () => {
@@ -15,10 +16,16 @@ export function Kpi({ title, value, trend, performance, isMain }: KpiProps) {
     let bgColor = 'var(--color-text-tertiary)';
     let textColor = 'var(--color-text-tertiary)';
 
-    if (performance === 'good' || (isPositive && !performance)) {
+    const effectivePerformance = performance || (
+      trendMode === 'positive-is-bad'
+        ? (isPositive ? 'danger' : 'good')
+        : (isPositive ? 'good' : 'danger')
+    );
+
+    if (effectivePerformance === 'good') {
       bgColor = '#EAF3DE';
       textColor = '#3B6D11';
-    } else if (performance === 'danger' || (!isPositive && !performance)) {
+    } else if (effectivePerformance === 'danger') {
       bgColor = '#FCEBEB';
       textColor = '#A32D2D';
     }

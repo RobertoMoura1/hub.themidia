@@ -1,5 +1,5 @@
 import React from 'react';
-import { subDays, subWeeks, subMonths, startOfWeek, endOfWeek, startOfMonth, endOfMonth } from 'date-fns';
+import { subDays, subWeeks, subMonths, startOfWeek, endOfWeek, startOfMonth, endOfMonth, startOfYear } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -75,6 +75,12 @@ const createPeriodFromPreset = (presetId: string): DashboardPeriod => {
       label = 'Mês passado';
       break;
 
+    case 'este-ano':
+      startDate = setStartOfDay(startOfYear(hoje));
+      endDate = setEndOfDay(ontem);
+      label = 'Este ano';
+      break;
+
     case 'maximo':
       startDate = setStartOfDay(new Date('2020-01-01'));
       endDate = setEndOfDay(ontem);
@@ -105,6 +111,7 @@ const periodPresets = [
   { id: 'ultimos-30', label: 'Últimos 30 dias' },
   { id: 'este-mes', label: 'Este mês' },
   { id: 'mes-passado', label: 'Mês passado' },
+  { id: 'este-ano', label: 'Este ano' },
   { id: 'maximo', label: 'Máximo' },
 ];
 

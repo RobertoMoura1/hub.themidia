@@ -19,7 +19,7 @@ import { Kpi } from "@/components/ui/kpi-card-premium";
 import { MessageFunnelMini } from "@/components/ui/message-funnel-mini";
 import { CreativePerformanceTable } from "@/components/ui/creative-performance-table";
 import { useEffect, useRef, useState } from "react";
-import { format, subDays, subMonths, startOfMonth, endOfMonth, startOfWeek, endOfWeek, isSameDay, startOfDay, endOfDay } from "date-fns";
+import { format, subDays, subMonths, startOfMonth, endOfMonth, startOfWeek, endOfWeek, isSameDay, startOfDay, endOfDay, startOfYear } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { DayPicker, DateRange } from "react-day-picker";
 import "react-day-picker/dist/style.css";
@@ -99,6 +99,8 @@ const AdvancedDateRangePicker = ({ period, onPeriodChange }: { period: any, onPe
     { label: 'Esta semana', getValue: () => ({ from: startOfWeek(new Date(), { weekStartsOn: 1 }), to: endOfDay(new Date()) }) },
     { label: 'Este mês', getValue: () => ({ from: startOfMonth(new Date()), to: endOfDay(new Date()) }) },
     { label: 'Mês passado', getValue: () => ({ from: startOfMonth(subMonths(new Date(), 1)), to: endOfMonth(subMonths(new Date(), 1)) }) },
+    { label: 'Este ano', getValue: () => ({ from: startOfYear(new Date()), to: endOfDay(new Date()) }) },
+    { label: 'Máximo', getValue: () => ({ from: new Date('2020-01-01'), to: endOfDay(new Date()) }) },
   ];
 
   return (
@@ -449,13 +451,13 @@ export default function Dashboard() {
     "Metas: ROAS 4x, Msg→Venda 5%, CTR 1,2%, Custo/Msg bom ≤ R$10 (ruim ≥ R$25).";
 
 
-	  const [selectedPeriod, setSelectedPeriod] = useState<DashboardPeriod>({
-	    id: 'ultimos-7',
-	    label: 'Últimos 7 dias',
-	    startDate: subDays(new Date(), 7),
-	    endDate: new Date(),
-	    isCustom: false
-	  });
+  const [selectedPeriod, setSelectedPeriod] = useState<DashboardPeriod>({
+    id: 'ultimos-7',
+    label: 'Últimos 7 dias',
+    startDate: subDays(new Date(), 7),
+    endDate: new Date(),
+    isCustom: false
+  });
 
   // Função auxiliar para converter datas em texto para Date (Brasil timezone)
   const parseDate = (dateString: string) => {
@@ -705,10 +707,10 @@ export default function Dashboard() {
         salesOriginData: [{ label: "Meta Ads", valor: currentKpis.faturamento * 0.8 }, { label: "Orgânico", valor: currentKpis.faturamento * 0.2 }]
       });
 
-	    } catch (e) {
-	      console.error("Erro no reload do dashboard:", e);
-	    } finally {
-	      setIsLoading(false);
+    } catch (e) {
+      console.error("Erro no reload do dashboard:", e);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -794,14 +796,14 @@ export default function Dashboard() {
 
       {/* ─── HEADER ────────────────────────────────────────── */}
       <header className="flex items-center justify-between pb-8">
-	        <div>
-	          <h1 className="text-[32px] font-medium tracking-tight">performance dashboard</h1>
-	        </div>
+        <div>
+          <h1 className="text-[32px] font-medium tracking-tight">performance dashboard</h1>
+        </div>
 
         <div className="flex items-center gap-4">
           <ClientFilter
             onClientChange={setSelectedClient}
-            selectedClientId={selectedClient}
+            selectedClient={selectedClient}
           />
           <AdvancedDateRangePicker
             period={selectedPeriod}
@@ -820,10 +822,10 @@ export default function Dashboard() {
       <section className="space-y-4">
         <h3 className="text-[11px] font-medium tracking-[0.2em] uppercase opacity-30 px-1">métricas principais</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <Kpi isMain title="Investimento" value={formatCurrency(kpis.investimento)} trend={calculateTrend(kpis.investimento, previousKpis.investimento)} />
+          <Kpi isMain title="Investimento" value={formatCurrency(kpis.investimento)} trend={calculateTrend(kpis.investimento, previousKpis.investimento)} trendMode="positive-is-bad" />
           <Kpi isMain title="Mensagens" value={kpis.conversas.toString()} trend={calculateTrend(kpis.conversas, previousKpis.conversas)} />
           <Kpi isMain title="Vendas" value={kpis.vendas.toString()} trend={calculateTrend(kpis.vendas, previousKpis.vendas)} />
-          <Kpi isMain title="ROAS" value={`${kpis.roas.toFixed(2)}x`} trend={calculateTrend(kpis.roas, previousKpis.roas)} performance={kpis.roas > 3 ? 'good' : 'danger'} />
+          <Kpi isMain title="ROAS" value={`${kpis.roas.toFixed(2)}x`} trend={calculateTrend(kpis.roas, previousKpis.roas)} />
         </div>
       </section>
 
@@ -831,16 +833,15 @@ export default function Dashboard() {
       <section className="space-y-4">
         <h3 className="text-[11px] font-medium tracking-[0.2em] uppercase opacity-30 px-1">análise de suporte</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-          <Kpi title="CPM" value={formatCurrency(kpis.cpm)} trend={calculateTrend(kpis.cpm, previousKpis.cpm)} performance={kpis.cpm > 50 ? 'danger' : 'good'} />
-          <Kpi title="CPC" value={formatCurrency(kpis.cpc)} trend={calculateTrend(kpis.cpc, previousKpis.cpc)} performance={kpis.cpc > 2 ? 'danger' : 'good'} />
+          <Kpi title="CPM" value={formatCurrency(kpis.cpm)} trend={calculateTrend(kpis.cpm, previousKpis.cpm)} trendMode="positive-is-bad" />
+          <Kpi title="CPC" value={formatCurrency(kpis.cpc)} trend={calculateTrend(kpis.cpc, previousKpis.cpc)} trendMode="positive-is-bad" />
           <Kpi title="Impressões" value={kpis.impressions.toLocaleString('pt-BR')} trend={calculateTrend(kpis.impressions, previousKpis.impressions)} />
           <Kpi title="Cliques" value={kpis.clicks.toLocaleString('pt-BR')} trend={calculateTrend(kpis.clicks, previousKpis.clicks)} />
-          <Kpi title="Custo p/ msg" value={formatCurrency(kpis.costPerMessage)} trend={calculateTrend(kpis.costPerMessage, previousKpis.costPerMessage)} performance={kpis.costPerMessage > 15 ? 'danger' : 'good'} />
+          <Kpi title="Custo p/ msg" value={formatCurrency(kpis.costPerMessage)} trend={calculateTrend(kpis.costPerMessage, previousKpis.costPerMessage)} trendMode="positive-is-bad" />
           <Kpi title="Ticket médio" value={formatCurrency(kpis.ticketMedio)} trend={calculateTrend(kpis.ticketMedio, previousKpis.ticketMedio)} />
-          <Kpi title="Custo por venda" value={formatCurrency(kpis.custoVenda)} trend={calculateTrend(kpis.custoVenda, previousKpis.custoVenda)} performance={kpis.custoVenda > 100 ? 'danger' : 'good'} />
+          <Kpi title="Custo por venda" value={formatCurrency(kpis.custoVenda)} trend={calculateTrend(kpis.custoVenda, previousKpis.custoVenda)} trendMode="positive-is-bad" />
           <Kpi title="Faturamento" value={formatCurrency(kpis.faturamento)} trend={calculateTrend(kpis.faturamento, previousKpis.faturamento)} />
-          <Kpi title="Taxa msg → venda" value={`${kpis.conversaoMsgVenda.toFixed(1)}%`} trend={calculateTrend(kpis.conversaoMsgVenda, previousKpis.conversaoMsgVenda)} performance={kpis.conversaoMsgVenda > 5 ? 'good' : 'danger'} />
-          <Kpi title="Ticket médio" value={formatCurrency(kpis.ticketMedio)} trend={calculateTrend(kpis.ticketMedio, previousKpis.ticketMedio)} />
+          <Kpi title="Taxa msg → venda" value={`${kpis.conversaoMsgVenda.toFixed(1)}%`} trend={calculateTrend(kpis.conversaoMsgVenda, previousKpis.conversaoMsgVenda)} />
         </div>
       </section>
 
@@ -906,27 +907,27 @@ export default function Dashboard() {
               const insights = aiInsights ?? fallbackInsights(kpis);
               return (
                 <>
-            <div className="p-6 rounded-[var(--border-radius-lg)] border border-rose-100 bg-rose-50/30 text-[13px] leading-relaxed">
-              <div className="flex items-center gap-2 mb-3 text-rose-800 font-medium">
-                <div className="w-2 h-2 rounded-full bg-rose-500" />
-                {insights.attention.title}
-              </div>
-              <span className="text-rose-900/80">{insights.attention.message}</span>
-            </div>
-            <div className="p-6 rounded-[var(--border-radius-lg)] border border-amber-100 bg-amber-50/30 text-[13px] leading-relaxed">
-              <div className="flex items-center gap-2 mb-3 text-amber-800 font-medium">
-                <div className="w-2 h-2 rounded-full bg-amber-500" />
-                {insights.opportunities.title}
-              </div>
-              <span className="text-amber-900/80">{insights.opportunities.message}</span>
-            </div>
-            <div className="p-6 rounded-[var(--border-radius-lg)] border border-emerald-100 bg-emerald-50/30 text-[13px] leading-relaxed">
-              <div className="flex items-center gap-2 mb-3 text-emerald-800 font-medium">
-                <div className="w-2 h-2 rounded-full bg-emerald-500" />
-                {insights.positive.title}
-              </div>
-              <span className="text-emerald-900/80">{insights.positive.message}</span>
-            </div>
+                  <div className="p-6 rounded-[var(--border-radius-lg)] border border-rose-100 bg-rose-50/30 text-[13px] leading-relaxed">
+                    <div className="flex items-center gap-2 mb-3 text-rose-800 font-medium">
+                      <div className="w-2 h-2 rounded-full bg-rose-500" />
+                      {insights.attention.title}
+                    </div>
+                    <span className="text-rose-900/80">{insights.attention.message}</span>
+                  </div>
+                  <div className="p-6 rounded-[var(--border-radius-lg)] border border-amber-100 bg-amber-50/30 text-[13px] leading-relaxed">
+                    <div className="flex items-center gap-2 mb-3 text-amber-800 font-medium">
+                      <div className="w-2 h-2 rounded-full bg-amber-500" />
+                      {insights.opportunities.title}
+                    </div>
+                    <span className="text-amber-900/80">{insights.opportunities.message}</span>
+                  </div>
+                  <div className="p-6 rounded-[var(--border-radius-lg)] border border-emerald-100 bg-emerald-50/30 text-[13px] leading-relaxed">
+                    <div className="flex items-center gap-2 mb-3 text-emerald-800 font-medium">
+                      <div className="w-2 h-2 rounded-full bg-emerald-500" />
+                      {insights.positive.title}
+                    </div>
+                    <span className="text-emerald-900/80">{insights.positive.message}</span>
+                  </div>
                 </>
               );
             })()}
